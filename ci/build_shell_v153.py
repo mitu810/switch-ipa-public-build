@@ -66,7 +66,7 @@ def main():
             DM_ENGINE_DIR=str(build.ENGINE),
             DM_SHELL_FRAMEWORKS="\n".join(map(str, frameworks)),
             DM_BUNDLE_ID="org.nxnative.shell",
-            DM_APP_VERSION="1.5.0",
+            DM_APP_VERSION="1.5.3",
         )
         build.run(["bash", build.NX / "frontend-ios/Shell/build_shell.sh", "--build"], env=env)
         app = shell / "dd/Build/Products/Release-iphoneos/DmShell.app"
@@ -91,7 +91,7 @@ def main():
             assert archive.testzip() is None
         manifest = {
             "schema": 1,
-            "version": "1.5.0",
+            "version": "1.5.3",
             "nx2apple_commit": RELEASE_COMMIT,
             "engine_pin": ENGINE_PIN,
             "embedded_legacy_executables": hashes,
