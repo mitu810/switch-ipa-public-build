@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +18,13 @@ def run(*args):
 
 def main():
     mode = os.environ['BUILD_GAME']
-    run('git', '-C', str(NX), 'fetch', '--depth', '1', 'origin', COMMIT)
+    for attempt in range(3):
+        fetched = subprocess.run(['git', '-C', str(NX), 'fetch', '--depth', '1', 'origin', COMMIT])
+        if fetched.returncode == 0:
+            break
+        if attempt == 2:
+            raise RuntimeError('Unable to fetch the pinned NX2Apple v1.5.3 source after three attempts')
+        time.sleep(10 * (attempt + 1))
     run('git', '-C', str(NX), 'checkout', '--detach', COMMIT)
     shutil.rmtree(NX / 'engine')
     run(sys.executable, str(NX / 'tools/engine.py'), 'sync')
