@@ -16,7 +16,8 @@ def run(*args):
 
 
 def main():
-    mode = os.environ['BUILD_GAME']
+    mode = 'bananza'
+    os.environ['BUILD_GAME'] = mode
     run('git', '-C', str(NX), 'fetch', '--depth', '1', 'origin', COMMIT)
     run('git', '-C', str(NX), 'checkout', '--detach', COMMIT)
     shutil.rmtree(NX / 'engine')
