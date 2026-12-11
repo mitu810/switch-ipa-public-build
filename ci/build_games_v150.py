@@ -17,7 +17,8 @@ def run(*args):
 
 
 def main():
-    mode = os.environ['BUILD_GAME']
+    mode = 'shell'
+    os.environ['BUILD_GAME'] = mode
     for attempt in range(3):
         fetched = subprocess.run(['git', '-C', str(NX), 'fetch', '--depth', '1', 'origin', COMMIT])
         if fetched.returncode == 0:
