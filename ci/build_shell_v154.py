@@ -9,7 +9,7 @@ from pathlib import Path
 
 import nx2apple_build as build
 
-TAG = "nx2apple-shared-shell-v1.5.4-20261211"
+TAG = "nx2apple-v154-runtime-state-fix-20261212"
 SOURCE_TAG = "nx2apple-bananza-library-v458752"
 TITLE_IDS = {"0100000000010000", "010036B0034E4000", "01007EF00011E000", "040074A01BF12000"}
 RELEASE_COMMIT = "e64ecbbcd3f04f33988dbb163a15e8b14b835ad5"
@@ -53,6 +53,8 @@ def main():
     assert build.capture(["gh", "api", "repos/" + build.REPO, "--jq", ".private"]).strip() == "true"
     assert build.capture(["git", "-C", build.NX, "rev-parse", "HEAD"]).strip() == RELEASE_COMMIT
     assert (build.NX / ".upstream-ref").read_text().strip() == ENGINE_PIN
+    for name in ('ShellMain.m', 'SegSnap.h', 'RuntimeKeep.h'):
+        shutil.copyfile(build.ROOT / 'ci/runtime-state-fix' / name, build.NX / 'frontend-ios/Shell/App' / name)
     build.DATA.mkdir(parents=True, exist_ok=True)
     build.release(TAG)
     try:
@@ -94,6 +96,9 @@ def main():
             "version": "1.5.4",
             "nx2apple_commit": RELEASE_COMMIT,
             "engine_pin": ENGINE_PIN,
+            "fix": "preserve-swift-objc-runtime-state-v1",
+            "run_id": os.environ["GITHUB_RUN_ID"],
+            "fix_sources": {name: digest(build.ROOT / "ci/runtime-state-fix" / name) for name in ("ShellMain.m", "SegSnap.h", "RuntimeKeep.h")},
             "embedded_legacy_executables": hashes,
             "files": [build.upload_file(TAG, ipa)],
         }
